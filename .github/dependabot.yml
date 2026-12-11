@@ -1,0 +1,19 @@
+# Dependabot version updates. Without this file Dependabot only raises
+# security alerts, and git-mgr (VirtualSoundPNW/git-mgr) reports the repo as
+# having no version updates and never checks its npm overrides for caps.
+#
+# The glob and minimatch entries in package.json `overrides` are keyed to the
+# vulnerable versions only (`glob@<14.0.6`), so they lift Jest's old copies
+# without capping newer releases and need no .github/dependency-holds.yml.
+# Any future override or `ignore` that caps a version needs a hold there.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
