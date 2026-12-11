@@ -1,0 +1,17 @@
+# Dependabot version updates. Without this file Dependabot only raises
+# security alerts, and git-mgr (VirtualSoundPNW/git-mgr) reports the repo as
+# having no version updates and never checks its npm overrides for caps.
+#
+# Every capped npm override or `ignore` needs an entry in
+# .github/dependency-holds.yml saying why, and when it can be lifted.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
