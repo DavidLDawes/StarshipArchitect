@@ -1,0 +1,23 @@
+# Why each Dependabot ignore or capped npm override exists, and when it can
+# go. Read daily by git-mgr (VirtualSoundPNW/git-mgr, gitmgr/holds.py), which
+# reports each hold's status and flags caps that no hold explains.
+
+holds:
+  - id: jest-glob-minimatch-security
+    ignores: [glob, minimatch]
+    reason: >-
+      Security floor for Dependabot alerts 19, 22 (minimatch) and 25 (glob).
+      Jest 30.5.2 depends on glob 10/13 and minimatch 9/10, which have no
+      patched release, so package.json `overrides` force glob >=14.0.9 <15
+      and minimatch >=11.0.12 <12. The overrides are written with an explicit
+      upper bound (not `glob@<14.0.6` keys, which npm 10 in CI rejects) so
+      git-mgr tracks them here.
+    refs: [33]
+    clear_when:
+      version_after: { package: jest, version: 30.5.2 }
+    action: |
+      When a newer Jest is out, check `npm view jest@latest dependencies`
+      (and @jest/reporters, babel-plugin-istanbul/test-exclude) for glob
+      >=14.0.6 and minimatch >=11.0.8. Once they are, delete the glob and
+      minimatch overrides, run `npm install` and `npm audit`, then delete
+      this hold.
