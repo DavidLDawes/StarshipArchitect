@@ -21,3 +21,20 @@ holds:
       >=14.0.6 and minimatch >=11.0.8. Once they are, delete the glob and
       minimatch overrides, run `npm install` and `npm audit`, then delete
       this hold.
+
+  - id: js-yaml-security
+    ignores: [js-yaml]
+    reason: >-
+      Security floor for CVE-2026-59869 (js-yaml quadratic-complexity DoS),
+      added in 2a67b06. @istanbuljs/load-nyc-config 1.1.0 (via Jest's
+      babel-plugin-istanbul) still asks for js-yaml ^3.13.1, so the nested
+      override forces ^3.15.1 there; the top-level ^4.3.1 override covers any
+      js-yaml 4 copy. Both are caret ranges, so git-mgr counts them as caps.
+    clear_when:
+      version_after: { package: "@istanbuljs/load-nyc-config", version: 1.1.0 }
+    action: |
+      When load-nyc-config (or babel-plugin-istanbul, if it drops it) depends
+      on js-yaml >=3.15.1 or >=4.3.1, delete both js-yaml overrides, run
+      `npm install` and `npm audit`, then delete this hold. The top-level
+      ^4.3.1 override can go sooner once nothing in the tree uses js-yaml 4
+      (`npm ls js-yaml --all`).
