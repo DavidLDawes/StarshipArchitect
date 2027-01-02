@@ -93,7 +93,14 @@ function minifyHTML(html) {
     if (/<(pre|textarea|style|script(?![^>]*\ssrc=))\b/i.test(html)) {
         return html;
     }
-    return html.replace(/<!--[\s\S]*?-->/g, '').replace(/^\s+/gm, '');
+    // Repeat until nothing changes: removing one comment can join the text around
+    // it into another (CodeQL js/incomplete-multi-character-sanitization).
+    let previous;
+    do {
+        previous = html;
+        html = html.replace(/<!--[\s\S]*?-->/g, '');
+    } while (html !== previous);
+    return html.replace(/^\s+/gm, '');
 }
 
 function formatBytes(bytes) {
