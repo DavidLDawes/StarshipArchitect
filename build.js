@@ -1,6 +1,5 @@
 const fs = require('fs');
 const path = require('path');
-const { minify: minifyHTML } = require('html-minifier-terser');
 const { minify: minifyJS } = require('terser');
 const CleanCSS = require('clean-css');
 
@@ -26,26 +25,10 @@ async function build() {
     {
         const html = fs.readFileSync(htmlFile, 'utf8');
         sourceSize += Buffer.byteLength(html, 'utf8');
-        try {
-            const minified = await minifyHTML(html, {
-                collapseWhitespace: true,
-                removeComments: true,
-                removeRedundantAttributes: true,
-                removeScriptTypeAttributes: true,
-                removeStyleLinkTypeAttributes: true,
-                useShortDoctype: true,
-                minifyCSS: true,
-                minifyJS: true,
-                continueOnParseError: true
-            });
-            fs.writeFileSync(path.join(DIST_DIR, htmlFile), minified);
-            distSize += Buffer.byteLength(minified, 'utf8');
-            console.log(`  ✓ ${htmlFile} (${formatBytes(Buffer.byteLength(html, 'utf8'))} → ${formatBytes(Buffer.byteLength(minified, 'utf8'))})`);
-        } catch (error) {
-            console.warn(`  ⚠ ${htmlFile} - Minification failed, copying original (${error.message})`);
-            fs.writeFileSync(path.join(DIST_DIR, htmlFile), html);
-            distSize += Buffer.byteLength(html, 'utf8');
-        }
+        const minified = minifyHTML(html);
+        fs.writeFileSync(path.join(DIST_DIR, htmlFile), minified);
+        distSize += Buffer.byteLength(minified, 'utf8');
+        console.log(`  ✓ ${htmlFile} (${formatBytes(Buffer.byteLength(html, 'utf8'))} → ${formatBytes(Buffer.byteLength(minified, 'utf8'))})`);
     }
 
     // Minify CSS
@@ -102,6 +85,23 @@ build().catch(error => {
     console.error('\n❌ Build failed:', error);
     process.exit(1);
 });
+
+// Strips comments, indentation, and blank lines. Line breaks stay, so spacing
+// between inline elements is unchanged. This is only for our own index.html: a
+// page with content where whitespace or "<!--" can matter is returned as is.
+function minifyHTML(html) {
+    if (/<(pre|textarea|style|script(?![^>]*\ssrc=))\b/i.test(html)) {
+        return html;
+    }
+    // Repeat until nothing changes: removing one comment can join the text around
+    // it into another (CodeQL js/incomplete-multi-character-sanitization).
+    let previous;
+    do {
+        previous = html;
+        html = html.replace(/<!--[\s\S]*?-->/g, '');
+    } while (html !== previous);
+    return html.replace(/^\s+/gm, '');
+}
 
 function formatBytes(bytes) {
     if (bytes < 1024) return bytes + ' B';

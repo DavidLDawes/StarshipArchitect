@@ -16,7 +16,6 @@ npm install
 ```
 
 This installs:
-- `html-minifier` - HTML minification
 - `terser` - JavaScript minification
 - `clean-css` - CSS minification
 
@@ -99,5 +98,5 @@ To deploy the application:
 ## Notes
 
 - The build system does NOT mangle JavaScript variable/function names because the code is organized in separate modules loaded via HTML script tags
-- If HTML minification fails on a file (due to parse errors), the original file is copied to maintain functionality
+- `index.html` is minified by `build.js` itself (comments and indentation are stripped). If it ever contains `<pre>`, `<textarea>`, `<style>`, or inline `<script>` content, it is copied unchanged
 - The `dist/` and `node_modules/` directories are excluded from git via `.gitignore`
